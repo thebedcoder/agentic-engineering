@@ -131,7 +131,7 @@
 
 ## Epic 7 — Docs Tab
 
-- [ ] STORY-011: Implement Docs tab — file tree
+- [x] STORY-011: Implement Docs tab — file tree
   **As a** developer, **I want** a Docs tab showing a file tree of ./app-docs/ and ./docs/ **so that** I can browse project documentation without leaving VSCode's sidebar.
   **Acceptance Criteria:**
   - [ ] File tree shows all files in `./app-docs/` and `./docs/` recursively

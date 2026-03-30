@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { TerminalManager } from '../terminal/TerminalManager';
@@ -58,12 +59,18 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         storyId?: string;
         checked?: boolean;
         status?: string;
+        folderPath?: string;
       }) => {
         if (message.type === 'sendCommand' && message.command) {
           this.terminalManager.sendCommand(message.command);
         } else if (message.type === 'openFile' && message.path) {
           const uri = vscode.Uri.file(message.path);
-          vscode.commands.executeCommand('vscode.open', uri);
+          const isMarkdown = message.path.endsWith('.md') || message.path.endsWith('.mdx');
+          if (isMarkdown) {
+            void vscode.commands.executeCommand('markdown.showPreviewToSide', uri);
+          } else {
+            void vscode.commands.executeCommand('vscode.open', uri);
+          }
         } else if (message.type === 'ready') {
           pushData();
         } else if (message.type === 'toggleCheckbox' && storiesPath && message.storyId !== undefined) {
@@ -85,6 +92,8 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
               message: `Failed to set status for ${message.storyId}: ${String(err)}`,
             });
           }
+        } else if (message.type === 'createFile' && message.folderPath) {
+          void this.handleCreateFile(message.folderPath);
         }
       }
     );
@@ -96,6 +105,30 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
       this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/PROGRESS.md'), pushData);
       this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'CLAUDE.md'), pushData);
     }
+  }
+
+  private async handleCreateFile(folderPath: string): Promise<void> {
+    const today = new Date().toISOString().slice(0, 10);
+    const name = await vscode.window.showInputBox({
+      prompt: 'New file name (without extension)',
+      placeHolder: 'my-document',
+    });
+    if (!name) return;
+
+    const fileName = name.endsWith('.mdx') || name.endsWith('.md') ? name : `${name}.mdx`;
+    const filePath = path.join(folderPath, fileName);
+    const title = name.replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
+    const frontmatter = `---\ntitle: ${title}\ndescription: \nstatus: draft\nlast_updated: ${today}\n---\n\n# ${title}\n`;
+
+    try {
+      fs.writeFileSync(filePath, frontmatter, { flag: 'wx' }); // fail if exists
+    } catch {
+      void vscode.window.showErrorMessage(`File already exists: ${fileName}`);
+      return;
+    }
+
+    const uri = vscode.Uri.file(filePath);
+    void vscode.commands.executeCommand('markdown.showPreviewToSide', uri);
   }
 
   private buildHtml(webview: vscode.Webview, panel: string): string {

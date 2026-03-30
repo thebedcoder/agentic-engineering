@@ -26,6 +26,15 @@ export interface StatusData {
   hasStoriesFile: boolean;
   epics: EpicGroup[];
   currentFeature: string;
+  docsTree: FileNode[];
+}
+
+export interface FileNode {
+  name: string;
+  /** Absolute filesystem path */
+  fsPath: string;
+  type: 'file' | 'folder';
+  children?: FileNode[];
 }
 
 /** Messages sent from the extension host → webview */
@@ -39,4 +48,5 @@ export type WebviewMessage =
   | { type: 'openFile'; path: string }
   | { type: 'ready' }
   | { type: 'toggleCheckbox'; storyId: string; checked: boolean }
-  | { type: 'setStatus'; storyId: string; status: 'blocked' | 'in-progress' | 'none' };
+  | { type: 'setStatus'; storyId: string; status: 'blocked' | 'in-progress' | 'none' }
+  | { type: 'createFile'; folderPath: string };

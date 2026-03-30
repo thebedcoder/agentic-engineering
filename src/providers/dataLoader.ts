@@ -17,6 +17,13 @@ export interface EpicGroup {
   stories: StoryItem[];
 }
 
+export interface FileNode {
+  name: string;
+  fsPath: string;
+  type: 'file' | 'folder';
+  children?: FileNode[];
+}
+
 export interface StatusData {
   projectName: string;
   totalStories: number;
@@ -30,6 +37,24 @@ export interface StatusData {
   hasStoriesFile: boolean;
   epics: EpicGroup[];
   currentFeature: string;
+  docsTree: FileNode[];
+}
+
+function buildFileTree(fsPath: string): FileNode | null {
+  try {
+    const stat = fs.statSync(fsPath);
+    const name = path.basename(fsPath);
+    if (stat.isDirectory()) {
+      const entries = fs.readdirSync(fsPath).sort();
+      const children = entries
+        .map((entry) => buildFileTree(path.join(fsPath, entry)))
+        .filter((n): n is FileNode => n !== null);
+      return { name, fsPath, type: 'folder', children };
+    }
+    return { name, fsPath, type: 'file' };
+  } catch {
+    return null;
+  }
 }
 
 function readFileSafe(filePath: string): string {
@@ -87,6 +112,11 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     })),
   }));
 
+  const docsTree: FileNode[] = [
+    buildFileTree(path.join(workspacePath, 'app-docs')),
+    buildFileTree(path.join(workspacePath, 'docs')),
+  ].filter((n): n is FileNode => n !== null);
+
   const [lastCommit, branch] = await Promise.all([getLastCommitMessage(), getCurrentBranch()]);
 
   return {
@@ -102,5 +132,6 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     hasStoriesFile,
     epics: serializedEpics,
     currentFeature,
+    docsTree,
   };
 }

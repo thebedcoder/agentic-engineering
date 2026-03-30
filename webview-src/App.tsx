@@ -61,7 +61,9 @@ export default function App({ panel }: AppProps) {
             data={statusData ? { epics: statusData.epics, hasStoriesFile: statusData.hasStoriesFile } : null}
           />
         )}
-        {activeTab === 'docs' && <DocsTab />}
+        {activeTab === 'docs' && (
+          <DocsTab data={statusData ? { docsTree: statusData.docsTree } : null} />
+        )}
       </div>
     </div>
   );
