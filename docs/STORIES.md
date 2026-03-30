@@ -116,7 +116,7 @@
 
 ## Epic 6 — Commands Panel
 
-- [ ] STORY-010: Implement Commands panel webview
+- [x] STORY-010: Implement Commands panel webview
   **As a** developer, **I want** a Commands panel with all AE command buttons **so that** I can trigger any AE command with one click without switching to a terminal.
   **Acceptance Criteria:**
   - [ ] Panel opens via Command Palette: "AE: Open Commands"

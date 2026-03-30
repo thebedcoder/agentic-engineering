@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { sendCommand } from '../vscode';
+import { useState, useEffect } from 'react';
+import { sendCommand, postMessage } from '../vscode';
+import { ExtensionMessage } from '../types';
 
 const PRIMARY_COMMANDS = [
   { label: 'Implement', cmd: '/ae:implement' },
@@ -22,6 +23,23 @@ const SECONDARY_COMMANDS = [
 export default function CommandsPanel() {
   const [fixInput, setFixInput] = useState('');
   const [featureInput, setFeatureInput] = useState('');
+  const [branch, setBranch] = useState('');
+  const [currentFeature, setCurrentFeature] = useState('');
+
+  useEffect(() => {
+    postMessage({ type: 'ready' });
+
+    const handler = (event: MessageEvent<ExtensionMessage>) => {
+      const message = event.data;
+      if (message.type === 'data') {
+        setBranch(message.payload.branch ?? '');
+        setCurrentFeature(message.payload.currentFeature ?? '');
+      }
+    };
+
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, []);
 
   const handleFix = () => {
     const trimmed = fixInput.trim();
@@ -41,7 +59,20 @@ export default function CommandsPanel() {
 
   return (
     <div className="p-4 flex flex-col gap-4 bg-[var(--vscode-editor-background)] text-[var(--vscode-editor-foreground)] min-h-screen">
-      <h1 className="text-sm font-semibold">AE Commands</h1>
+      {/* Header */}
+      <div>
+        <h1 className="text-sm font-semibold">AE Commands</h1>
+        {(currentFeature || branch) && (
+          <div className="mt-1 flex flex-col gap-0.5">
+            {currentFeature && (
+              <p className="text-xs text-[var(--vscode-descriptionForeground)] truncate">{currentFeature}</p>
+            )}
+            {branch && (
+              <p className="text-xs text-[var(--vscode-descriptionForeground)]">{branch}</p>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Primary commands */}
       <div className="grid grid-cols-2 gap-2">

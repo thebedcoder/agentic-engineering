@@ -25,6 +25,7 @@ export interface StatusData {
   claudeMdContent: string;
   hasStoriesFile: boolean;
   epics: EpicGroup[];
+  currentFeature: string;
 }
 
 /** Messages sent from the extension host → webview */

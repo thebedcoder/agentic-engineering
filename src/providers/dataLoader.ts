@@ -29,6 +29,7 @@ export interface StatusData {
   claudeMdContent: string;
   hasStoriesFile: boolean;
   epics: EpicGroup[];
+  currentFeature: string;
 }
 
 function readFileSafe(filePath: string): string {
@@ -70,6 +71,10 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     .filter((s) => s.status === 'blocked')
     .map((s) => ({ id: s.id, title: s.title }));
 
+  // Current feature = epic title of the first unchecked story
+  const currentFeatureEpic = epics.find((e) => e.stories.some((s) => !s.checked));
+  const currentFeature = currentFeatureEpic?.title ?? '';
+
   const serializedEpics: EpicGroup[] = epics.map((e) => ({
     title: e.title,
     stories: e.stories.map((s) => ({
@@ -96,5 +101,6 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     claudeMdContent,
     hasStoriesFile,
     epics: serializedEpics,
+    currentFeature,
   };
 }

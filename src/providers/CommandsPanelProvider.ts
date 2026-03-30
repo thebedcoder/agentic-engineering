@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { TerminalManager } from '../terminal/TerminalManager';
+import { loadStatusData } from './dataLoader';
 
 function getNonce(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -35,9 +36,18 @@ export class CommandsPanelProvider {
 
     this.panel.webview.html = this.buildHtml(this.panel.webview);
 
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+
     this.panel.webview.onDidReceiveMessage((message: { type: string; command?: string }) => {
       if (message.type === 'sendCommand' && message.command) {
         this.terminalManager.sendCommand(message.command);
+      } else if (message.type === 'ready' && workspacePath) {
+        void loadStatusData(workspacePath).then((data) => {
+          this.panel?.webview.postMessage({
+            type: 'data',
+            payload: { branch: data.branch, currentFeature: data.currentFeature },
+          });
+        });
       }
     });
 

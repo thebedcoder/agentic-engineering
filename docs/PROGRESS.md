@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-010: Implement Commands panel webview — 2026-03-30
+- Files changed: src/providers/dataLoader.ts, src/providers/CommandsPanelProvider.ts, webview-src/types.ts, webview-src/components/CommandsPanel.tsx
+- Tests added: none (header UI; dataLoader already tested)
+- Notes: currentFeature = epic title of first epic with unchecked stories. CommandsPanel posts 'ready' on mount; CommandsPanelProvider loads StatusData and sends branch + currentFeature back.
+
 ## STORY-009: Implement Stories tab checkbox toggle and status override — 2026-03-30
 - Files changed: webview-src/types.ts, src/providers/SidebarProvider.ts, webview-src/components/StoriesTab.tsx
 - Tests added: none (UI interaction; StoriesWriter already unit-tested in STORY-005)
