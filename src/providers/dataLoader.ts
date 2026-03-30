@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseStories } from '../parser/StoriesParser';
-import { getLastCommitMessage, getCurrentBranch } from '../utils/git';
+import { getLastCommitMessage, getCurrentBranch, getModifiedFiles } from '../utils/git';
 
 export interface StoryItem {
   id: string;
@@ -38,6 +38,7 @@ export interface StatusData {
   epics: EpicGroup[];
   currentFeature: string;
   docsTree: FileNode[];
+  modifiedFiles: Record<string, 'M' | 'A'>;
 }
 
 function buildFileTree(fsPath: string): FileNode | null {
@@ -117,7 +118,16 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     buildFileTree(path.join(workspacePath, 'docs')),
   ].filter((n): n is FileNode => n !== null);
 
-  const [lastCommit, branch] = await Promise.all([getLastCommitMessage(), getCurrentBranch()]);
+  const [lastCommit, branch, modifiedFilesMap] = await Promise.all([
+    getLastCommitMessage(),
+    getCurrentBranch(),
+    getModifiedFiles(),
+  ]);
+
+  const modifiedFiles: Record<string, 'M' | 'A'> = {};
+  for (const [relPath, status] of modifiedFilesMap) {
+    modifiedFiles[path.join(workspacePath, relPath)] = status;
+  }
 
   return {
     projectName,
@@ -133,5 +143,6 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     epics: serializedEpics,
     currentFeature,
     docsTree,
+    modifiedFiles,
   };
 }

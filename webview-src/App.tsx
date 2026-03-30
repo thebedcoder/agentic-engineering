@@ -62,7 +62,9 @@ export default function App({ panel }: AppProps) {
           />
         )}
         {activeTab === 'docs' && (
-          <DocsTab data={statusData ? { docsTree: statusData.docsTree } : null} />
+          <DocsTab
+            data={statusData ? { docsTree: statusData.docsTree, modifiedFiles: statusData.modifiedFiles } : null}
+          />
         )}
       </div>
     </div>

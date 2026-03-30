@@ -142,7 +142,7 @@
   - [ ] Empty state shown with helpful message if `./app-docs/` doesn't exist
   **Notes:** Use `vscode.commands.executeCommand('markdown.showPreviewToSide', uri)` for split preview.
 
-- [ ] STORY-012: Implement Docs tab — git status indicators
+- [x] STORY-012: Implement Docs tab — git status indicators
   **As a** developer, **I want** visual indicators on files modified or added since the last commit **so that** I can see at a glance what Claude Code has changed.
   **Acceptance Criteria:**
   - [ ] Files modified since last commit show an amber dot indicator

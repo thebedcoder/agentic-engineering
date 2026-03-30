@@ -27,6 +27,8 @@ export interface StatusData {
   epics: EpicGroup[];
   currentFeature: string;
   docsTree: FileNode[];
+  /** Absolute fsPath → git status ('M' = modified, 'A' = added/untracked) */
+  modifiedFiles: Record<string, 'M' | 'A'>;
 }
 
 export interface FileNode {

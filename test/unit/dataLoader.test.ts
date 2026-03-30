@@ -5,6 +5,7 @@ vi.mock('fs');
 vi.mock('../../src/utils/git', () => ({
   getLastCommitMessage: vi.fn().mockResolvedValue('feat: add status tab'),
   getCurrentBranch: vi.fn().mockResolvedValue('main'),
+  getModifiedFiles: vi.fn().mockResolvedValue(new Map()),
 }));
 
 import { loadStatusData, StatusData } from '../../src/providers/dataLoader';
@@ -40,6 +41,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(git.getLastCommitMessage).mockResolvedValue('feat: add status tab');
   vi.mocked(git.getCurrentBranch).mockResolvedValue('main');
+  vi.mocked(git.getModifiedFiles).mockResolvedValue(new Map());
 });
 
 describe('loadStatusData', () => {

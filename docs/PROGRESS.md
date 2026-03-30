@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-012: Implement Docs tab — git status indicators — 2026-03-30
+- Files changed: webview-src/types.ts, src/providers/dataLoader.ts, webview-src/components/DocsTab.tsx, webview-src/App.tsx, test/unit/dataLoader.test.ts
+- Tests added: dataLoader mock updated to include getModifiedFiles
+- Notes: modifiedFiles stored as Record<absoluteFsPath, 'M'|'A'> (not workspace-relative) so webview can look up by node.fsPath directly. Amber=modified, green=added/untracked.
+
 ## STORY-011: Implement Docs tab — file tree — 2026-03-30
 - Files changed: webview-src/types.ts, src/providers/dataLoader.ts, src/providers/SidebarProvider.ts, webview-src/components/DocsTab.tsx, webview-src/App.tsx
 - Tests added: none (UI + fs scan; buildFileTree returns null on missing dirs, tested via dataLoader's docsTree=[])

@@ -3,7 +3,7 @@ import { sendCommand, openFile, postMessage } from '../vscode';
 import { FileNode } from '../types';
 
 interface DocsTabProps {
-  data: { docsTree: FileNode[] } | null;
+  data: { docsTree: FileNode[]; modifiedFiles: Record<string, 'M' | 'A'> } | null;
 }
 
 function fileIcon(node: FileNode): string {
@@ -17,9 +17,22 @@ function fileIcon(node: FileNode): string {
 interface TreeNodeProps {
   node: FileNode;
   depth: number;
+  modifiedFiles: Record<string, 'M' | 'A'>;
 }
 
-function TreeNode({ node, depth }: TreeNodeProps) {
+function StatusDot({ status }: { status: 'M' | 'A' | undefined }) {
+  if (!status) return null;
+  return (
+    <span
+      className={`shrink-0 text-xs ${status === 'A' ? 'text-green-500' : 'text-yellow-500'}`}
+      title={status === 'A' ? 'Added' : 'Modified'}
+    >
+      ●
+    </span>
+  );
+}
+
+function TreeNode({ node, depth, modifiedFiles }: TreeNodeProps) {
   const [open, setOpen] = useState(depth === 0);
 
   const indent = depth * 12;
@@ -35,14 +48,13 @@ function TreeNode({ node, depth }: TreeNodeProps) {
           <span className="text-xs shrink-0">{open ? '▾' : '▸'}</span>
           <span className="text-xs shrink-0">{fileIcon(node)}</span>
           <span className="text-xs font-medium truncate">{node.name}</span>
-          {/* New file button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               postMessage({ type: 'createFile', folderPath: node.fsPath });
             }}
             title="New .mdx file"
-            className="ml-auto shrink-0 text-xs text-[var(--vscode-descriptionForeground)] opacity-0 group-hover:opacity-100 hover:opacity-100 hover:text-[var(--vscode-sideBar-foreground)] px-1"
+            className="ml-auto shrink-0 text-xs text-[var(--vscode-descriptionForeground)] hover:text-[var(--vscode-sideBar-foreground)] px-1"
           >
             +
           </button>
@@ -50,13 +62,15 @@ function TreeNode({ node, depth }: TreeNodeProps) {
         {open && node.children && (
           <div>
             {node.children.map((child) => (
-              <TreeNode key={child.fsPath} node={child} depth={depth + 1} />
+              <TreeNode key={child.fsPath} node={child} depth={depth + 1} modifiedFiles={modifiedFiles} />
             ))}
           </div>
         )}
       </div>
     );
   }
+
+  const gitStatus = modifiedFiles[node.fsPath];
 
   return (
     <div
@@ -66,7 +80,8 @@ function TreeNode({ node, depth }: TreeNodeProps) {
     >
       <span className="text-xs shrink-0 w-3" />
       <span className="text-xs shrink-0">{fileIcon(node)}</span>
-      <span className="text-xs truncate text-[var(--vscode-descriptionForeground)]">{node.name}</span>
+      <span className="text-xs truncate text-[var(--vscode-descriptionForeground)] flex-1">{node.name}</span>
+      <StatusDot status={gitStatus} />
     </div>
   );
 }
@@ -98,7 +113,7 @@ export default function DocsTab({ data }: DocsTabProps) {
   return (
     <div className="overflow-auto py-1">
       {data.docsTree.map((node) => (
-        <TreeNode key={node.fsPath} node={node} depth={0} />
+        <TreeNode key={node.fsPath} node={node} depth={0} modifiedFiles={data.modifiedFiles} />
       ))}
     </div>
   );
