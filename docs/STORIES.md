@@ -166,7 +166,7 @@
 
 ## Epic 9 — Keyboard Shortcuts
 
-- [ ] STORY-014: Register AE keyboard shortcuts
+- [x] STORY-014: Register AE keyboard shortcuts
   **As a** developer, **I want** keyboard shortcuts for common AE commands **so that** I can trigger them without reaching for the mouse or Command Palette.
   **Acceptance Criteria:**
   - [ ] `Cmd+Shift+A` / `Ctrl+Shift+A` opens the AE Commands panel

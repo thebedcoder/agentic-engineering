@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-014: Register AE keyboard shortcuts — 2026-03-30
+- Files changed: none (already fully implemented in bootstrap)
+- Tests added: none
+- Notes: All 3 keybindings were registered during STORY-001 bootstrap (package.json contributes.keybindings). Commands verified against extension.ts registrations. Cmd+Shift+S does not conflict: VSCode's Save All is Cmd+Alt+S on Mac.
+
 ## STORY-013: Implement CLAUDE.md collapsible viewer in Status tab — 2026-03-30
 - Files changed: webview-src/components/StatusTab.tsx, package.json (added dompurify)
 - Tests added: none (UI only)
