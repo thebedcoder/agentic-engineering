@@ -98,13 +98,13 @@ export default function DocsTab({ data }: DocsTabProps) {
           No app-docs found.
         </p>
         <p className="text-[var(--vscode-descriptionForeground)] text-xs">
-          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae:init-docs</code> to generate them.
+          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae-init-docs</code> to generate them.
         </p>
         <button
-          onClick={() => sendCommand('/ae:init-docs')}
+          onClick={() => sendCommand('/ae-init-docs')}
           className="px-3 py-1.5 text-xs rounded bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] hover:bg-[var(--vscode-button-hoverBackground)] transition-colors"
         >
-          Run /ae:init-docs
+          Run /ae-init-docs
         </button>
       </div>
     );

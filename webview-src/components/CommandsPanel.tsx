@@ -3,17 +3,17 @@ import { sendCommand, postMessage } from '../vscode';
 import { ExtensionMessage } from '../types';
 
 const PRIMARY_COMMANDS = [
-  { label: 'Implement', cmd: '/ae:implement' },
-  { label: 'Review', cmd: '/ae:review' },
-  { label: 'Ship', cmd: '/ae:ship' },
-  { label: 'Ship All', cmd: '/ae:ship-all' },
+  { label: 'Implement', cmd: '/ae-implement' },
+  { label: 'Review', cmd: '/ae-review' },
+  { label: 'Ship', cmd: '/ae-ship' },
+  { label: 'Ship All', cmd: '/ae-ship-all' },
 ] as const;
 
 const SECONDARY_COMMANDS = [
-  { label: 'Status', cmd: '/ae:status' },
-  { label: 'Design', cmd: '/ae:design' },
-  { label: 'Frontend', cmd: '/ae:frontend' },
-  { label: 'Init', cmd: '/ae:init' },
+  { label: 'Status', cmd: '/ae-status' },
+  { label: 'Design', cmd: '/ae-design' },
+  { label: 'Frontend', cmd: '/ae-frontend' },
+  { label: 'Init', cmd: '/ae-init' },
 ] as const;
 
 /**
@@ -44,7 +44,7 @@ export default function CommandsPanel() {
   const handleFix = () => {
     const trimmed = fixInput.trim();
     if (trimmed) {
-      sendCommand(`/ae:fix ${trimmed}`);
+      sendCommand(`/ae-fix ${trimmed}`);
       setFixInput('');
     }
   };
@@ -52,7 +52,7 @@ export default function CommandsPanel() {
   const handleFeature = () => {
     const trimmed = featureInput.trim();
     if (trimmed) {
-      sendCommand(`/ae:feature ${trimmed}`);
+      sendCommand(`/ae-feature ${trimmed}`);
       setFeatureInput('');
     }
   };

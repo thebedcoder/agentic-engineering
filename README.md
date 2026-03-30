@@ -54,8 +54,8 @@ code --install-extension ae-companion-0.1.0.vsix
 | Shortcut | Action |
 |----------|--------|
 | `Cmd+Shift+A` / `Ctrl+Shift+A` | Open AE Commands panel |
-| `Cmd+Shift+S` / `Ctrl+Shift+S` | Run `/ae:ship` |
-| `Cmd+Shift+T` / `Ctrl+Shift+T` | Run `/ae:status` |
+| `Cmd+Shift+S` / `Ctrl+Shift+S` | Run `/ae-ship` |
+| `Cmd+Shift+T` / `Ctrl+Shift+T` | Run `/ae-status` |
 
 All shortcuts are configurable via **Preferences: Open Keyboard Shortcuts**.
 

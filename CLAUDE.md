@@ -84,8 +84,8 @@ Developers using the Agentic Engineering skill with Claude Code. They have a pro
 | Shortcut | Command | Action |
 | --- | --- | --- |
 | Cmd+Shift+A / Ctrl+Shift+A | ae.openCommands | Open AE Commands panel |
-| Cmd+Shift+S / Ctrl+Shift+S | ae.ship | Run /ae:ship |
-| Cmd+Shift+T / Ctrl+Shift+T | ae.status | Run /ae:status |
+| Cmd+Shift+S / Ctrl+Shift+S | ae.ship | Run /ae-ship |
+| Cmd+Shift+T / Ctrl+Shift+T | ae.status | Run /ae-status |
 
 ## Extension Activation
 

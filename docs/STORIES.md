@@ -85,8 +85,8 @@
   - [ ] Blocked stories are listed with "Blocked" label if `ae-status: blocked` comment is present
   - [ ] Last git commit message is shown (from `git log -1 --format=%s`)
   - [ ] Status tab updates within 1 second of STORIES.md being changed on disk
-  - [ ] "Run /ae:status" button sends `/ae:status` to the AE terminal
-  - [ ] Empty state shown with prompt to run `/ae:init` if STORIES.md does not exist
+  - [ ] "Run /ae-status" button sends `/ae-status` to the AE terminal
+  - [ ] Empty state shown with prompt to run `/ae-init` if STORIES.md does not exist
   - [ ] Panel is usable at 300px width
   **Notes:** Run git command via `execFile` (not `exec`) to avoid shell injection — pass args as array. Use the `execFileNoThrow` utility pattern once the scaffold is in place.
 
@@ -123,9 +123,9 @@
   - [ ] Current feature name (from EPICS.md or PROGRESS.md) and active git branch are displayed in the header
   - [ ] Primary buttons present: Implement, Review, Ship, Ship All
   - [ ] Secondary buttons present: Status, Design, Frontend, Init
-  - [ ] Clicking any primary/secondary button sends the correct `/ae:*` command to the AE terminal
-  - [ ] Fix input field: typing a description and pressing Enter sends `/ae:fix [description]`
-  - [ ] Feature input field: typing a name and pressing Enter sends `/ae:feature [name]`
+  - [ ] Clicking any primary/secondary button sends the correct `/ae-*` command to the AE terminal
+  - [ ] Fix input field: typing a description and pressing Enter sends `/ae-fix [description]`
+  - [ ] Feature input field: typing a name and pressing Enter sends `/ae-feature [name]`
   - [ ] AE terminal is brought into focus after any command is sent
   **Notes:** Active branch via `execFile('git', ['rev-parse', '--abbrev-ref', 'HEAD'])` — use execFile not exec. Feature name: parse first `## ` heading from PROGRESS.md or EPICS.md.
 
@@ -170,8 +170,8 @@
   **As a** developer, **I want** keyboard shortcuts for common AE commands **so that** I can trigger them without reaching for the mouse or Command Palette.
   **Acceptance Criteria:**
   - [ ] `Cmd+Shift+A` / `Ctrl+Shift+A` opens the AE Commands panel
-  - [ ] `Cmd+Shift+S` / `Ctrl+Shift+S` runs `/ae:ship` via the AE terminal
-  - [ ] `Cmd+Shift+T` / `Ctrl+Shift+T` runs `/ae:status` via the AE terminal
+  - [ ] `Cmd+Shift+S` / `Ctrl+Shift+S` runs `/ae-ship` via the AE terminal
+  - [ ] `Cmd+Shift+T` / `Ctrl+Shift+T` runs `/ae-status` via the AE terminal
   - [ ] All shortcuts are listed in the extension's `contributes.keybindings` in package.json
   - [ ] Shortcuts are configurable by the user via VSCode's keybindings editor
   - [ ] No conflicts with default VSCode shortcuts on Mac or Windows/Linux
@@ -182,9 +182,9 @@
 - [x] STORY-015: Polish empty states across all panels
   **As a** developer, **I want** all panels to gracefully handle missing AE files **so that** the extension is useful from day one of a new project and never shows a blank or broken UI.
   **Acceptance Criteria:**
-  - [ ] Status tab: empty state with "No STORIES.md found. Run /ae:init to set up your project." + button that sends `/ae:init`
+  - [ ] Status tab: empty state with "No STORIES.md found. Run /ae-init to set up your project." + button that sends `/ae-init`
   - [ ] Stories tab: empty state with same message as Status tab
-  - [ ] Docs tab: empty state for missing ./app-docs/ with "No app-docs found. Run /ae:init-docs to generate them." + button
+  - [ ] Docs tab: empty state for missing ./app-docs/ with "No app-docs found. Run /ae-init-docs to generate them." + button
   - [ ] Commands panel: works even if STORIES.md/PROGRESS.md don't exist (shows "—" for feature name)
   - [ ] Extension does not throw errors when ./docs/ or ./app-docs/ are missing
   - [ ] All empty state buttons send the correct command to the AE terminal

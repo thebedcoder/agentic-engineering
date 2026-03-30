@@ -27,13 +27,13 @@ export default function StatusTab({ data }: StatusTabProps) {
           No <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">STORIES.md</code> found.
         </p>
         <p className="text-[var(--vscode-descriptionForeground)] text-xs">
-          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae:init</code> to set up your project.
+          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae-init</code> to set up your project.
         </p>
         <button
-          onClick={() => sendCommand('/ae:init')}
+          onClick={() => sendCommand('/ae-init')}
           className="mt-1 px-3 py-1.5 text-xs rounded bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] hover:bg-[var(--vscode-button-hoverBackground)] transition-colors"
         >
-          Run /ae:init
+          Run /ae-init
         </button>
       </div>
     );
@@ -96,12 +96,12 @@ export default function StatusTab({ data }: StatusTabProps) {
         </p>
       )}
 
-      {/* Run /ae:status */}
+      {/* Run /ae-status */}
       <button
-        onClick={() => sendCommand('/ae:status')}
+        onClick={() => sendCommand('/ae-status')}
         className="px-3 py-1.5 text-xs rounded bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] hover:bg-[var(--vscode-button-hoverBackground)] transition-colors"
       >
-        Run /ae:status
+        Run /ae-status
       </button>
 
       {/* CLAUDE.md viewer */}

@@ -12,7 +12,7 @@ The Agentic Engineering workflow (AE skill) runs entirely through Claude Code in
 
 - Developers must manually open and navigate `app-docs/` and `docs/` folders to review specs, stories, and progress
 - Story status tracking requires opening and editing raw Markdown files
-- Triggering AE commands (`/ae:ship`, `/ae:status`, etc.) requires switching to a terminal and typing commands manually
+- Triggering AE commands (`/ae-ship`, `/ae-status`, etc.) requires switching to a terminal and typing commands manually
 - There's no at-a-glance view of project progress, current feature, or blocked stories
 - The feedback loop between "what's the status?" and "what should I do next?" is slow
 
@@ -23,7 +23,7 @@ The Agentic Engineering workflow (AE skill) runs entirely through Claude Code in
 - Reduce the context-switching cost of running the AE workflow by 80%
 - Make story status visible and editable without opening any Markdown file manually
 - Allow one-click execution of all AE commands from a visual panel
-- Surface project and feature progress at a glance without running `/ae:status`
+- Surface project and feature progress at a glance without running `/ae-status`
 - Make `app-docs/` files readable and editable in a WYSIWYG-style interface
 
 ---
@@ -51,7 +51,7 @@ A developer using the Agentic Engineering skill with Claude Code. They have a pr
 1. Developer opens VSCode
 2. AE Companion sidebar loads automatically
 3. Developer sees current feature name, story count (X/Y done), and next recommended story
-4. Developer clicks "Start session" → runs `/ae:status` in AE terminal
+4. Developer clicks "Start session" → runs `/ae-status` in AE terminal
 
 ### Flow 2 — Browse and edit app-docs
 1. Developer clicks "Docs" tab in AE Companion sidebar
@@ -70,14 +70,14 @@ A developer using the Agentic Engineering skill with Claude Code. They have a pr
 1. Developer opens "Commands" panel
 2. Current feature is shown with all available AE commands
 3. Developer clicks `[ Ship ]` button
-4. Extension sends `/ae:ship` to the dedicated AE terminal (creates one if it doesn't exist)
+4. Extension sends `/ae-ship` to the dedicated AE terminal (creates one if it doesn't exist)
 5. Terminal output is visible in VSCode's standard terminal panel
 
 ### Flow 5 — Fix a bug
 1. Developer clicks `[ Fix ]` button in Commands panel
 2. Input field appears: "Describe the bug"
 3. Developer types a short description and hits Enter
-4. Extension sends `/ae:fix [description]` to the AE terminal
+4. Extension sends `/ae-fix [description]` to the AE terminal
 
 ---
 
@@ -101,7 +101,7 @@ File tree of ./app-docs/ and ./docs/ with git status indicators.
 Click to open in VSCode editor with Markdown preview.
 
 ### Feature 5 — Commands Panel
-Full-width panel with all AE command buttons and inline inputs for /ae:fix and /ae:feature.
+Full-width panel with all AE command buttons and inline inputs for /ae-fix and /ae-feature.
 Opens via Command Palette ("AE: Open Commands").
 
 ### Feature 6 — AE Terminal Management

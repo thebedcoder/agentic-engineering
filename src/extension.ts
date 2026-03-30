@@ -21,14 +21,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   // Simple command → terminal dispatch
   const terminalCommands: Array<[string, string]> = [
-    ['ae.status', '/ae:status'],
-    ['ae.ship', '/ae:ship'],
-    ['ae.shipAll', '/ae:ship-all'],
-    ['ae.implement', '/ae:implement'],
-    ['ae.review', '/ae:review'],
-    ['ae.design', '/ae:design'],
-    ['ae.frontend', '/ae:frontend'],
-    ['ae.init', '/ae:init'],
+    ['ae.status', '/ae-status'],
+    ['ae.ship', '/ae-ship'],
+    ['ae.shipAll', '/ae-ship-all'],
+    ['ae.implement', '/ae-implement'],
+    ['ae.review', '/ae-review'],
+    ['ae.design', '/ae-design'],
+    ['ae.frontend', '/ae-frontend'],
+    ['ae.init', '/ae-init'],
   ];
 
   for (const [commandId, aeCommand] of terminalCommands) {
@@ -45,7 +45,7 @@ export function activate(context: vscode.ExtensionContext): void {
         placeHolder: 'e.g. Checkbox toggle does not persist after reload',
       });
       if (desc?.trim()) {
-        terminalManager.sendCommand(`/ae:fix ${desc.trim()}`);
+        terminalManager.sendCommand(`/ae-fix ${desc.trim()}`);
       }
     })
   );
@@ -57,7 +57,7 @@ export function activate(context: vscode.ExtensionContext): void {
         placeHolder: 'e.g. story-timer',
       });
       if (name?.trim()) {
-        terminalManager.sendCommand(`/ae:feature ${name.trim()}`);
+        terminalManager.sendCommand(`/ae-feature ${name.trim()}`);
       }
     })
   );

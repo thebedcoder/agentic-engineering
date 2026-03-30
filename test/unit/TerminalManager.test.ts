@@ -26,13 +26,13 @@ beforeEach(() => vi.clearAllMocks());
 describe('TerminalManager', () => {
   it('prefills the Claude terminal without submitting (no newline)', async () => {
     const manager = new TerminalManager();
-    await manager.sendCommand('/ae:status');
-    expect(mockSendText).toHaveBeenCalledWith('/ae:status', false);
+    await manager.sendCommand('/ae-status');
+    expect(mockSendText).toHaveBeenCalledWith('/ae-status', false);
   });
 
   it('focuses the Claude terminal when prefilling', async () => {
     const manager = new TerminalManager();
-    await manager.sendCommand('/ae:ship');
+    await manager.sendCommand('/ae-ship');
     expect(mockShow).toHaveBeenCalledWith(true);
   });
 
@@ -41,11 +41,11 @@ describe('TerminalManager', () => {
     vi.spyOn(vscode.window, 'terminals', 'get').mockReturnValue([]);
 
     const manager = new TerminalManager();
-    await manager.sendCommand('/ae:status');
+    await manager.sendCommand('/ae-status');
 
-    expect(mockWriteText).toHaveBeenCalledWith('/ae:status');
+    expect(mockWriteText).toHaveBeenCalledWith('/ae-status');
     expect(mockShowInformationMessage).toHaveBeenCalledWith(
-      expect.stringContaining('/ae:status'),
+      expect.stringContaining('/ae-status'),
       'Dismiss'
     );
     expect(mockSendText).not.toHaveBeenCalled();
