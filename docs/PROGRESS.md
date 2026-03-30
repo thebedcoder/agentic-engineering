@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-007: Implement Status tab webview — 2026-03-30
+- Files changed: src/providers/dataLoader.ts, src/providers/SidebarProvider.ts, webview-src/types.ts, webview-src/App.tsx, webview-src/components/StatusTab.tsx
+- Tests added: test/unit/dataLoader.test.ts (8 tests)
+- Notes: ready/data message pattern — webview posts 'ready' on mount, extension loads StatusData and pushes back. File watchers call pushData (fire-and-forget). extractProjectName uses `^# ` (exact H1 match, not `^#\s+` which would catch H2+).
+
 ## STORY-006: Implement FileSystemWatcher for STORIES.md and PROGRESS.md — 2026-03-30
 - Files changed: src/watcher/FileWatcher.ts, src/extension.ts, src/providers/SidebarProvider.ts
 - Tests added: covered by TerminalManager mock pattern (vscode mock established)

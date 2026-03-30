@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { postMessage } from './vscode';
+import { StatusData, ExtensionMessage } from './types';
 import StatusTab from './components/StatusTab';
 import StoriesTab from './components/StoriesTab';
 import DocsTab from './components/DocsTab';
@@ -12,6 +14,21 @@ interface AppProps {
 
 export default function App({ panel }: AppProps) {
   const [activeTab, setActiveTab] = useState<Tab>('status');
+  const [statusData, setStatusData] = useState<StatusData | null>(null);
+
+  useEffect(() => {
+    postMessage({ type: 'ready' });
+
+    const handler = (event: MessageEvent<ExtensionMessage>) => {
+      const message = event.data;
+      if (message.type === 'data') {
+        setStatusData(message.payload);
+      }
+    };
+
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, []);
 
   if (panel === 'commands') {
     return <CommandsPanel />;
@@ -38,7 +55,7 @@ export default function App({ panel }: AppProps) {
 
       {/* Tab content */}
       <div className="flex-1 overflow-auto">
-        {activeTab === 'status' && <StatusTab />}
+        {activeTab === 'status' && <StatusTab data={statusData} />}
         {activeTab === 'stories' && <StoriesTab />}
         {activeTab === 'docs' && <DocsTab />}
       </div>

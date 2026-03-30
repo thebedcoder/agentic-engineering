@@ -75,7 +75,7 @@
 
 ## Epic 4 — Status Tab
 
-- [ ] STORY-007: Implement Status tab webview
+- [x] STORY-007: Implement Status tab webview
   **As a** developer, **I want** a Status tab in the AE sidebar **so that** I can see project progress at a glance without opening any files.
   **Acceptance Criteria:**
   - [ ] Project name is read from `CLAUDE.md` (first `# ` heading) and displayed

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { TerminalManager } from '../terminal/TerminalManager';
 import { FileWatcher } from '../watcher/FileWatcher';
+import { loadStatusData } from './dataLoader';
 
 function getNonce(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -33,6 +34,15 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
 
     webviewView.webview.html = this.buildHtml(webviewView.webview, 'sidebar');
 
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+
+    const pushData = () => {
+      if (!workspacePath) return;
+      void loadStatusData(workspacePath).then((data) => {
+        webviewView.webview.postMessage({ type: 'data', payload: data });
+      });
+    };
+
     // Handle messages from the React app
     webviewView.webview.onDidReceiveMessage((message: { type: string; command?: string; path?: string }) => {
       if (message.type === 'sendCommand' && message.command) {
@@ -40,18 +50,17 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
       } else if (message.type === 'openFile' && message.path) {
         const uri = vscode.Uri.file(message.path);
         vscode.commands.executeCommand('vscode.open', uri);
+      } else if (message.type === 'ready') {
+        pushData();
       }
     });
 
-    // Watch AE files and push a refresh signal to the webview
-    const workspaceUri = vscode.workspace.workspaceFolders?.[0]?.uri;
-    if (workspaceUri) {
-      const notify = () => {
-        webviewView.webview.postMessage({ type: 'fileChanged' });
-      };
-      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/STORIES.md'), notify);
-      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/PROGRESS.md'), notify);
-      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'CLAUDE.md'), notify);
+    // Watch AE files and push updated data to the webview
+    if (workspacePath) {
+      const workspaceUri = vscode.workspace.workspaceFolders![0].uri;
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/STORIES.md'), pushData);
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/PROGRESS.md'), pushData);
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'CLAUDE.md'), pushData);
     }
   }
 
