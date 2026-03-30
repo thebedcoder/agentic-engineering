@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import { sendCommand } from '../vscode';
 import { StatusData } from '../types';
 
@@ -113,9 +115,12 @@ export default function StatusTab({ data }: StatusTabProps) {
             <span>CLAUDE.md</span>
           </button>
           {claudeExpanded && (
-            <pre className="mt-2 text-xs text-[var(--vscode-descriptionForeground)] whitespace-pre-wrap break-words font-mono bg-[var(--vscode-textCodeBlock-background)] rounded p-2 overflow-auto max-h-64">
-              {data.claudeMdContent}
-            </pre>
+            <div
+              className="mt-2 text-xs text-[var(--vscode-descriptionForeground)] prose prose-sm max-w-none bg-[var(--vscode-textCodeBlock-background)] rounded p-2 overflow-auto max-h-64"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(marked.parse(data.claudeMdContent) as string),
+              }}
+            />
           )}
         </div>
       )}

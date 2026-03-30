@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-013: Implement CLAUDE.md collapsible viewer in Status tab — 2026-03-30
+- Files changed: webview-src/components/StatusTab.tsx, package.json (added dompurify)
+- Tests added: none (UI only)
+- Notes: marked.parse() converts Markdown to HTML; DOMPurify.sanitize() strips unsafe tags before injecting HTML into the DOM. HTML injection is safe because output is sanitized.
+
 ## STORY-012: Implement Docs tab — git status indicators — 2026-03-30
 - Files changed: webview-src/types.ts, src/providers/dataLoader.ts, webview-src/components/DocsTab.tsx, webview-src/App.tsx, test/unit/dataLoader.test.ts
 - Tests added: dataLoader mock updated to include getModifiedFiles

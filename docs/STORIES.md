@@ -154,7 +154,7 @@
 
 ## Epic 8 — CLAUDE.md Viewer
 
-- [ ] STORY-013: Implement CLAUDE.md collapsible viewer in Status tab
+- [x] STORY-013: Implement CLAUDE.md collapsible viewer in Status tab
   **As a** developer, **I want** a collapsible CLAUDE.md viewer at the bottom of the Status tab **so that** I can quickly check project context and conventions without opening the file.
   **Acceptance Criteria:**
   - [ ] CLAUDE.md contents are rendered as Markdown in the Status tab
