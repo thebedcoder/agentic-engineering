@@ -3,6 +3,20 @@ import * as path from 'path';
 import { parseStories } from '../parser/StoriesParser';
 import { getLastCommitMessage, getCurrentBranch } from '../utils/git';
 
+export interface StoryItem {
+  id: string;
+  title: string;
+  checked: boolean;
+  status: 'done' | 'up-next' | 'blocked' | 'in-progress';
+  acceptanceCriteria: string[];
+  notes: string;
+}
+
+export interface EpicGroup {
+  title: string;
+  stories: StoryItem[];
+}
+
 export interface StatusData {
   projectName: string;
   totalStories: number;
@@ -14,6 +28,7 @@ export interface StatusData {
   branch: string;
   claudeMdContent: string;
   hasStoriesFile: boolean;
+  epics: EpicGroup[];
 }
 
 function readFileSafe(filePath: string): string {
@@ -55,6 +70,18 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     .filter((s) => s.status === 'blocked')
     .map((s) => ({ id: s.id, title: s.title }));
 
+  const serializedEpics: EpicGroup[] = epics.map((e) => ({
+    title: e.title,
+    stories: e.stories.map((s) => ({
+      id: s.id,
+      title: s.title,
+      checked: s.checked,
+      status: s.status,
+      acceptanceCriteria: s.acceptanceCriteria,
+      notes: s.notes,
+    })),
+  }));
+
   const [lastCommit, branch] = await Promise.all([getLastCommitMessage(), getCurrentBranch()]);
 
   return {
@@ -68,5 +95,6 @@ export async function loadStatusData(workspacePath: string): Promise<StatusData>
     branch,
     claudeMdContent,
     hasStoriesFile,
+    epics: serializedEpics,
   };
 }

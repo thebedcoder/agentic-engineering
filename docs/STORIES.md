@@ -92,7 +92,7 @@
 
 ## Epic 5 — Stories Tab
 
-- [ ] STORY-008: Implement Stories tab — epic/story board display
+- [x] STORY-008: Implement Stories tab — epic/story board display
   **As a** developer, **I want** a Stories tab that renders all stories grouped by epic **so that** I can browse the full story board without opening STORIES.md.
   **Acceptance Criteria:**
   - [ ] All stories from STORIES.md are rendered, grouped by epic heading

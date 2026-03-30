@@ -1,3 +1,17 @@
+export interface StoryItem {
+  id: string;
+  title: string;
+  checked: boolean;
+  status: 'done' | 'up-next' | 'blocked' | 'in-progress';
+  acceptanceCriteria: string[];
+  notes: string;
+}
+
+export interface EpicGroup {
+  title: string;
+  stories: StoryItem[];
+}
+
 /** Data pushed from the extension host to the webview */
 export interface StatusData {
   projectName: string;
@@ -10,6 +24,7 @@ export interface StatusData {
   branch: string;
   claudeMdContent: string;
   hasStoriesFile: boolean;
+  epics: EpicGroup[];
 }
 
 /** Messages sent from the extension host → webview */

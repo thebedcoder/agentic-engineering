@@ -56,7 +56,11 @@ export default function App({ panel }: AppProps) {
       {/* Tab content */}
       <div className="flex-1 overflow-auto">
         {activeTab === 'status' && <StatusTab data={statusData} />}
-        {activeTab === 'stories' && <StoriesTab />}
+        {activeTab === 'stories' && (
+          <StoriesTab
+            data={statusData ? { epics: statusData.epics, hasStoriesFile: statusData.hasStoriesFile } : null}
+          />
+        )}
         {activeTab === 'docs' && <DocsTab />}
       </div>
     </div>

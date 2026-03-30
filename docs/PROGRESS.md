@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-008: Implement Stories tab — epic/story board display — 2026-03-30
+- Files changed: webview-src/types.ts, src/providers/dataLoader.ts, webview-src/components/StoriesTab.tsx, webview-src/App.tsx
+- Tests added: none (pure UI component; covered by existing dataLoader tests for epics field)
+- Notes: EpicGroup/StoryItem added to both webview types and dataLoader. storiesTab is read-only in this story — checkbox writes are STORY-009.
+
 ## STORY-007: Implement Status tab webview — 2026-03-30
 - Files changed: src/providers/dataLoader.ts, src/providers/SidebarProvider.ts, webview-src/types.ts, webview-src/App.tsx, webview-src/components/StatusTab.tsx
 - Tests added: test/unit/dataLoader.test.ts (8 tests)
