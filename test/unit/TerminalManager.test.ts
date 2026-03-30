@@ -1,22 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// vi.mock is hoisted — use vi.hoisted so these refs are available inside the factory
-const { mockTerminal, mockCreateTerminal } = vi.hoisted(() => {
-  const mockTerminal = {
-    name: 'AE Terminal',
-    show: vi.fn(),
-    sendText: vi.fn(),
-  };
-  const mockCreateTerminal = vi.fn(() => mockTerminal);
-  return { mockTerminal, mockCreateTerminal };
+const { mockWriteText, mockShowInformationMessage } = vi.hoisted(() => {
+  const mockWriteText = vi.fn().mockResolvedValue(undefined);
+  const mockShowInformationMessage = vi.fn();
+  return { mockWriteText, mockShowInformationMessage };
 });
 
 vi.mock('vscode', () => ({
+  env: {
+    clipboard: { writeText: mockWriteText },
+  },
   window: {
-    get terminals() {
-      return [];
-    },
-    createTerminal: mockCreateTerminal,
+    showInformationMessage: mockShowInformationMessage,
+    get terminals() { return []; },
+    createTerminal: vi.fn(() => ({ name: 'AE Terminal', show: vi.fn(), sendText: vi.fn() })),
   },
 }));
 
@@ -27,22 +24,19 @@ beforeEach(() => {
 });
 
 describe('TerminalManager', () => {
-  it('creates "AE Terminal" on first sendCommand', () => {
+  it('copies the command to clipboard', async () => {
     const manager = new TerminalManager();
-    manager.sendCommand('/ae:status');
-    expect(mockCreateTerminal).toHaveBeenCalledWith('AE Terminal');
+    await manager.sendCommand('/ae:status');
+    expect(mockWriteText).toHaveBeenCalledWith('/ae:status');
   });
 
-  it('sends the command text to the terminal', () => {
+  it('shows an info notification with the command', async () => {
     const manager = new TerminalManager();
-    manager.sendCommand('/ae:ship');
-    expect(mockTerminal.sendText).toHaveBeenCalledWith('/ae:ship');
-  });
-
-  it('shows the terminal on each command', () => {
-    const manager = new TerminalManager();
-    manager.sendCommand('/ae:implement');
-    expect(mockTerminal.show).toHaveBeenCalledWith(true);
+    await manager.sendCommand('/ae:ship');
+    expect(mockShowInformationMessage).toHaveBeenCalledWith(
+      expect.stringContaining('/ae:ship'),
+      'Dismiss'
+    );
   });
 
   it('does not throw on dispose', () => {
