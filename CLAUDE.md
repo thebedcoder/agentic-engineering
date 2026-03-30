@@ -42,8 +42,8 @@ Developers using the Agentic Engineering skill with Claude Code. They have a pro
 
 ## Code Conventions
 
-- All source in `./src/` — extension host code separate from webview UI code
-- Webview UI lives in `./src/webview/` — React components, bundled separately
+- Extension host source in `./src/` — TypeScript, compiled to CommonJS via esbuild
+- Webview UI in `./webview-src/` — React + Tailwind components, bundled to IIFE via esbuild
 - Extension entry point: `./src/extension.ts`
 - Commands namespaced under `ae.*` (e.g., `ae.openCommands`, `ae.ship`, `ae.status`)
 - Terminal name constant: `"AE Terminal"`

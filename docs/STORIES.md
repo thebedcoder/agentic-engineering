@@ -2,7 +2,7 @@
 
 ## Epic 1 — Extension Scaffold
 
-- [ ] STORY-001: Bootstrap VSCode extension project structure
+- [x] STORY-001: Bootstrap VSCode extension project structure
   **As a** developer, **I want** a compilable TypeScript VSCode extension scaffold **so that** I have a runnable base to build all features on.
   **Acceptance Criteria:**
   - [ ] `package.json` has correct VSCode extension manifest fields (name, publisher, activationEvents, contributes)
@@ -15,7 +15,7 @@
   - [ ] Activation logs a message to the Output channel without errors
   **Notes:** esbuild must handle two entry points: `src/extension.ts` (CJS, no bundling of vscode) and `src/webview/index.tsx` (ESM/IIFE, bundle React + Tailwind).
 
-- [ ] STORY-002: Set up webview UI pipeline (React + Tailwind + esbuild)
+- [x] STORY-002: Set up webview UI pipeline (React + Tailwind + esbuild)
   **As a** developer, **I want** a working React + Tailwind webview build pipeline **so that** all sidebar and panel UIs can be built as React components.
   **Acceptance Criteria:**
   - [ ] `src/webview/` directory with React entry point
@@ -27,7 +27,7 @@
 
 ## Epic 2 — AE Terminal Manager
 
-- [ ] STORY-003: Implement AE Terminal manager service
+- [x] STORY-003: Implement AE Terminal manager service
   **As a** developer, **I want** a terminal manager that creates and reuses a named "AE Terminal" **so that** all AE commands run in a consistent, persistent terminal.
   **Acceptance Criteria:**
   - [ ] First command call creates a terminal named "AE Terminal"
@@ -41,7 +41,7 @@
 
 ## Epic 3 — STORIES.md Parser
 
-- [ ] STORY-004: Implement STORIES.md parser (read + parse)
+- [x] STORY-004: Implement STORIES.md parser (read + parse)
   **As a** developer, **I want** a pure parser that reads STORIES.md and returns structured data **so that** all UI panels can consume story data without duplicating file I/O.
   **Acceptance Criteria:**
   - [ ] Parses `## [Feature Name]` headings as epic groups
@@ -54,7 +54,7 @@
   - [ ] Unit tests cover: empty file, missing file, single story, multiple epics, checked/unchecked, blocked status
   **Notes:** Parser must be pure (input: string → output: ParsedStories). File reading is handled separately.
 
-- [ ] STORY-005: Implement STORIES.md writer (checkbox toggle + status comment)
+- [x] STORY-005: Implement STORIES.md writer (checkbox toggle + status comment)
   **As a** developer, **I want** targeted write-back to STORIES.md **so that** checkbox toggles and status overrides from the UI are persisted correctly.
   **Acceptance Criteria:**
   - [ ] `toggleCheckbox(storyId, checked)` flips `- [ ]` ↔ `- [x]` for the correct story line only
@@ -64,7 +64,7 @@
   - [ ] Unit tests cover: toggle checked → unchecked, toggle unchecked → checked, set blocked, clear blocked, story not found (no-op)
   **Notes:** Line-level targeting by story ID regex match. Do not use full AST rewrite.
 
-- [ ] STORY-006: Implement FileSystemWatcher for STORIES.md and PROGRESS.md
+- [x] STORY-006: Implement FileSystemWatcher for STORIES.md and PROGRESS.md
   **As a** developer, **I want** file watchers on STORIES.md and PROGRESS.md **so that** all panels update within 1 second when Claude Code modifies these files.
   **Acceptance Criteria:**
   - [ ] Watcher triggers on file change, create, and delete events

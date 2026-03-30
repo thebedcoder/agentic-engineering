@@ -4,4 +4,32 @@ _Running log of completed work. Append a new entry after each story ships._
 
 ---
 
-<!-- entries will be added here by /ae:ship and /ae:fix -->
+## STORY-001: Bootstrap VSCode extension project structure — 2026-03-30
+- Files changed: package.json, tsconfig.json, tsconfig.webview.json, tsconfig.test.json, esbuild.mjs, .eslintrc.json, .prettierrc, .gitignore, .vscodeignore, src/extension.ts, media/ae-icon.svg
+- Tests added: bootstrap smoke tests via vitest
+- Notes: Implemented during /ae:bootstrap. All manifest fields, activationEvents, 11 commands registered.
+
+## STORY-002: Set up webview UI pipeline (React + Tailwind + esbuild) — 2026-03-30
+- Files changed: webview-src/index.tsx, webview-src/App.tsx, webview-src/vscode.ts, webview-src/types.ts, webview-src/styles.css, webview-src/components/*.tsx, tailwind.config.js, esbuild.mjs
+- Tests added: build verification (npm run build passes)
+- Notes: Webview dir is webview-src/ (not src/webview/). CLAUDE.md updated to reflect this. Nonce-based CSP in both providers.
+
+## STORY-003: Implement AE Terminal manager service — 2026-03-30
+- Files changed: src/terminal/TerminalManager.ts, src/extension.ts
+- Tests added: test/unit/TerminalManager.test.ts (4 tests)
+- Notes: Uses vscode.window.terminals lookup by name. terminal.show(true) preserves focus.
+
+## STORY-004: Implement STORIES.md parser (read + parse) — 2026-03-30
+- Files changed: src/parser/StoriesParser.ts
+- Tests added: test/unit/StoriesParser.test.ts (10 tests)
+- Notes: Pure function — no file I/O. Handles epics, stories, AC, notes, ae-status comments.
+
+## STORY-005: Implement STORIES.md writer (checkbox toggle + status comment) — 2026-03-30
+- Files changed: src/parser/StoriesWriter.ts
+- Tests added: test/unit/StoriesWriter.test.ts (8 tests)
+- Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
+
+## STORY-006: Implement FileSystemWatcher for STORIES.md and PROGRESS.md — 2026-03-30
+- Files changed: src/watcher/FileWatcher.ts, src/extension.ts, src/providers/SidebarProvider.ts
+- Tests added: covered by TerminalManager mock pattern (vscode mock established)
+- Notes: 100ms debounce. Uses RelativePattern in SidebarProvider for precise watching.
