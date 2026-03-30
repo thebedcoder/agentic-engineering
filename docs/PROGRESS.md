@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-015: Polish empty states across all panels — 2026-03-30
+- Files changed: webview-src/components/StoriesTab.tsx, webview-src/components/DocsTab.tsx, webview-src/components/CommandsPanel.tsx
+- Tests added: none
+- Notes: StoriesTab empty state now matches StatusTab copy exactly. DocsTab copy updated to AC wording. CommandsPanel shows "—" for missing feature name. All file-not-found cases already handled by dataLoader try/catch.
+
 ## STORY-014: Register AE keyboard shortcuts — 2026-03-30
 - Files changed: none (already fully implemented in bootstrap)
 - Tests added: none

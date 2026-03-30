@@ -179,7 +179,7 @@
 
 ## Epic 10 — Empty State Polish
 
-- [ ] STORY-015: Polish empty states across all panels
+- [x] STORY-015: Polish empty states across all panels
   **As a** developer, **I want** all panels to gracefully handle missing AE files **so that** the extension is useful from day one of a new project and never shows a blank or broken UI.
   **Acceptance Criteria:**
   - [ ] Status tab: empty state with "No STORIES.md found. Run /ae:init to set up your project." + button that sends `/ae:init`

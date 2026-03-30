@@ -62,16 +62,14 @@ export default function CommandsPanel() {
       {/* Header */}
       <div>
         <h1 className="text-sm font-semibold">AE Commands</h1>
-        {(currentFeature || branch) && (
-          <div className="mt-1 flex flex-col gap-0.5">
-            {currentFeature && (
-              <p className="text-xs text-[var(--vscode-descriptionForeground)] truncate">{currentFeature}</p>
-            )}
-            {branch && (
-              <p className="text-xs text-[var(--vscode-descriptionForeground)]">{branch}</p>
-            )}
-          </div>
-        )}
+        <div className="mt-1 flex flex-col gap-0.5">
+          <p className="text-xs text-[var(--vscode-descriptionForeground)] truncate">
+            {currentFeature || '—'}
+          </p>
+          {branch && (
+            <p className="text-xs text-[var(--vscode-descriptionForeground)]">{branch}</p>
+          )}
+        </div>
       </div>
 
       {/* Primary commands */}

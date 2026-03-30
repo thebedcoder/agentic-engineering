@@ -95,10 +95,10 @@ export default function DocsTab({ data }: DocsTabProps) {
     return (
       <div className="p-4 flex flex-col gap-3">
         <p className="text-[var(--vscode-descriptionForeground)]">
-          No <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">app-docs/</code> found.
+          No app-docs found.
         </p>
         <p className="text-[var(--vscode-descriptionForeground)] text-xs">
-          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae:init-docs</code> to generate documentation.
+          Run <code className="bg-[var(--vscode-textCodeBlock-background)] px-1 rounded">/ae:init-docs</code> to generate them.
         </p>
         <button
           onClick={() => sendCommand('/ae:init-docs')}
