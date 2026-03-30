@@ -28,10 +28,14 @@ export interface StatusData {
 }
 
 /** Messages sent from the extension host → webview */
-export type ExtensionMessage = { type: 'data'; payload: StatusData };
+export type ExtensionMessage =
+  | { type: 'data'; payload: StatusData }
+  | { type: 'writeError'; message: string };
 
 /** Messages sent from the webview → extension host */
 export type WebviewMessage =
   | { type: 'sendCommand'; command: string }
   | { type: 'openFile'; path: string }
-  | { type: 'ready' };
+  | { type: 'ready' }
+  | { type: 'toggleCheckbox'; storyId: string; checked: boolean }
+  | { type: 'setStatus'; storyId: string; status: 'blocked' | 'in-progress' | 'none' };

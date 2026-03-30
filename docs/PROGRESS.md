@@ -29,6 +29,11 @@ _Running log of completed work. Append a new entry after each story ships._
 - Tests added: test/unit/StoriesWriter.test.ts (8 tests)
 - Notes: Atomic read→mutate→write using regex line targeting. escapeRegExp prevents injection.
 
+## STORY-009: Implement Stories tab checkbox toggle and status override — 2026-03-30
+- Files changed: webview-src/types.ts, src/providers/SidebarProvider.ts, webview-src/components/StoriesTab.tsx
+- Tests added: none (UI interaction; StoriesWriter already unit-tested in STORY-005)
+- Notes: Optimistic update via localEpics state + prevStory map for revert. SidebarProvider catches StoriesWriter errors and sends writeError message back. Blocked toggle is a ⚠ button (not a dropdown) for 300px panel usability.
+
 ## STORY-008: Implement Stories tab — epic/story board display — 2026-03-30
 - Files changed: webview-src/types.ts, src/providers/dataLoader.ts, webview-src/components/StoriesTab.tsx, webview-src/App.tsx
 - Tests added: none (pure UI component; covered by existing dataLoader tests for epics field)

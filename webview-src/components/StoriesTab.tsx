@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { sendCommand } from '../vscode';
-import { EpicGroup, StoryItem } from '../types';
+import { useState, useEffect } from 'react';
+import { sendCommand, postMessage } from '../vscode';
+import { EpicGroup, StoryItem, ExtensionMessage } from '../types';
 
 type FilterValue = 'all' | 'done' | 'up-next' | 'blocked';
 
@@ -25,6 +25,38 @@ interface StoriesTabProps {
 export default function StoriesTab({ data }: StoriesTabProps) {
   const [filter, setFilter] = useState<FilterValue>('all');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [localEpics, setLocalEpics] = useState<EpicGroup[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  // Map from storyId → previous story snapshot for revert on error
+  const [prevStory, setPrevStory] = useState<Map<string, StoryItem>>(new Map());
+
+  // Reconcile local state when fresh data arrives from extension
+  useEffect(() => {
+    if (data) {
+      setLocalEpics(data.epics);
+      setPrevStory(new Map());
+    }
+  }, [data]);
+
+  // Listen for writeError to revert optimistic updates
+  useEffect(() => {
+    const handler = (event: MessageEvent<ExtensionMessage>) => {
+      const message = event.data;
+      if (message.type === 'writeError') {
+        setError(message.message);
+        // Revert any pending optimistic updates
+        setLocalEpics((current) =>
+          current.map((epic) => ({
+            ...epic,
+            stories: epic.stories.map((s) => prevStory.get(s.id) ?? s),
+          }))
+        );
+        setPrevStory(new Map());
+      }
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [prevStory]);
 
   if (data === null) {
     return <div className="p-4 text-[var(--vscode-descriptionForeground)]">Loading…</div>;
@@ -55,9 +87,41 @@ export default function StoriesTab({ data }: StoriesTabProps) {
     });
   };
 
+  const applyOptimistic = (storyId: string, update: Partial<StoryItem>) => {
+    setLocalEpics((current) =>
+      current.map((epic) => ({
+        ...epic,
+        stories: epic.stories.map((s) => {
+          if (s.id !== storyId) return s;
+          // Save previous state for potential revert
+          setPrevStory((prev) => new Map(prev).set(storyId, s));
+          return { ...s, ...update };
+        }),
+      }))
+    );
+  };
+
+  const handleCheckbox = (story: StoryItem, checked: boolean) => {
+    setError(null);
+    const newStatus = checked ? 'done' : 'up-next';
+    applyOptimistic(story.id, { checked, status: newStatus });
+    postMessage({ type: 'toggleCheckbox', storyId: story.id, checked });
+  };
+
+  const handleToggleBlocked = (story: StoryItem) => {
+    setError(null);
+    if (story.status === 'blocked') {
+      applyOptimistic(story.id, { status: 'up-next' });
+      postMessage({ type: 'setStatus', storyId: story.id, status: 'none' });
+    } else {
+      applyOptimistic(story.id, { status: 'blocked' });
+      postMessage({ type: 'setStatus', storyId: story.id, status: 'blocked' });
+    }
+  };
+
   const FILTERS: FilterValue[] = ['all', 'done', 'up-next', 'blocked'];
 
-  const visibleEpics = data.epics
+  const visibleEpics = localEpics
     .map((epic) => ({
       ...epic,
       stories:
@@ -69,6 +133,14 @@ export default function StoriesTab({ data }: StoriesTabProps) {
 
   return (
     <div className="flex flex-col">
+      {/* Error banner */}
+      {error && (
+        <div className="px-3 py-2 bg-[var(--vscode-inputValidation-errorBackground)] text-[var(--vscode-errorForeground)] text-xs flex items-center justify-between gap-2">
+          <span className="truncate">{error}</span>
+          <button onClick={() => setError(null)} className="shrink-0 hover:opacity-70">✕</button>
+        </div>
+      )}
+
       {/* Filter bar */}
       <div className="flex gap-1 px-3 py-2 border-b border-[var(--vscode-sideBarSectionHeader-border)] shrink-0">
         {FILTERS.map((f) => (
@@ -99,25 +171,53 @@ export default function StoriesTab({ data }: StoriesTabProps) {
               {epic.stories.map((story) => (
                 <div key={story.id}>
                   {/* Story row */}
-                  <button
-                    onClick={() => toggleExpand(story.id)}
-                    className="w-full px-3 py-2 flex items-start gap-2 text-left hover:bg-[var(--vscode-list-hoverBackground)] transition-colors"
-                  >
-                    <span className="text-[var(--vscode-descriptionForeground)] mt-0.5 shrink-0">
-                      {expanded.has(story.id) ? '▾' : '▸'}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-medium shrink-0">{story.id}</span>
-                        <span className={`text-xs shrink-0 ${STATUS_BADGE_CLASS[story.status]}`}>
-                          {STATUS_BADGE[story.status]}
-                        </span>
+                  <div className="flex items-start gap-1 pr-2 hover:bg-[var(--vscode-list-hoverBackground)] transition-colors">
+                    {/* Checkbox */}
+                    <label className="flex items-center px-2 py-2 cursor-pointer shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={story.checked}
+                        onChange={(e) => handleCheckbox(story, e.target.checked)}
+                        className="w-3 h-3 cursor-pointer"
+                      />
+                    </label>
+
+                    {/* Expand button + content */}
+                    <button
+                      onClick={() => toggleExpand(story.id)}
+                      className="flex-1 min-w-0 py-2 flex items-start gap-1 text-left"
+                    >
+                      <span className="text-[var(--vscode-descriptionForeground)] mt-0.5 shrink-0 text-xs">
+                        {expanded.has(story.id) ? '▾' : '▸'}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-medium shrink-0">{story.id}</span>
+                          <span className={`text-xs shrink-0 ${STATUS_BADGE_CLASS[story.status]}`}>
+                            {STATUS_BADGE[story.status]}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[var(--vscode-descriptionForeground)] truncate mt-0.5">
+                          {story.title}
+                        </p>
                       </div>
-                      <p className="text-xs text-[var(--vscode-descriptionForeground)] truncate mt-0.5">
-                        {story.title}
-                      </p>
-                    </div>
-                  </button>
+                    </button>
+
+                    {/* Blocked toggle (only when not done) */}
+                    {!story.checked && (
+                      <button
+                        onClick={() => handleToggleBlocked(story)}
+                        title={story.status === 'blocked' ? 'Clear blocked' : 'Mark blocked'}
+                        className={`shrink-0 py-2 px-1 text-xs transition-colors ${
+                          story.status === 'blocked'
+                            ? 'text-[var(--vscode-errorForeground)]'
+                            : 'text-[var(--vscode-descriptionForeground)] opacity-40 hover:opacity-100'
+                        }`}
+                      >
+                        ⚠
+                      </button>
+                    )}
+                  </div>
 
                   {/* Expanded detail */}
                   {expanded.has(story.id) && (

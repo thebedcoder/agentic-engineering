@@ -1,7 +1,9 @@
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { TerminalManager } from '../terminal/TerminalManager';
 import { FileWatcher } from '../watcher/FileWatcher';
 import { loadStatusData } from './dataLoader';
+import { toggleCheckbox, setStatus } from '../parser/StoriesWriter';
 
 function getNonce(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -43,17 +45,49 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
       });
     };
 
+    const storiesPath = workspacePath
+      ? path.join(workspacePath, 'docs', 'STORIES.md')
+      : undefined;
+
     // Handle messages from the React app
-    webviewView.webview.onDidReceiveMessage((message: { type: string; command?: string; path?: string }) => {
-      if (message.type === 'sendCommand' && message.command) {
-        this.terminalManager.sendCommand(message.command);
-      } else if (message.type === 'openFile' && message.path) {
-        const uri = vscode.Uri.file(message.path);
-        vscode.commands.executeCommand('vscode.open', uri);
-      } else if (message.type === 'ready') {
-        pushData();
+    webviewView.webview.onDidReceiveMessage(
+      (message: {
+        type: string;
+        command?: string;
+        path?: string;
+        storyId?: string;
+        checked?: boolean;
+        status?: string;
+      }) => {
+        if (message.type === 'sendCommand' && message.command) {
+          this.terminalManager.sendCommand(message.command);
+        } else if (message.type === 'openFile' && message.path) {
+          const uri = vscode.Uri.file(message.path);
+          vscode.commands.executeCommand('vscode.open', uri);
+        } else if (message.type === 'ready') {
+          pushData();
+        } else if (message.type === 'toggleCheckbox' && storiesPath && message.storyId !== undefined) {
+          try {
+            toggleCheckbox(storiesPath, message.storyId, message.checked ?? false);
+          } catch (err) {
+            webviewView.webview.postMessage({
+              type: 'writeError',
+              message: `Failed to update ${message.storyId}: ${String(err)}`,
+            });
+          }
+        } else if (message.type === 'setStatus' && storiesPath && message.storyId !== undefined) {
+          const s = message.status as 'blocked' | 'in-progress' | 'none';
+          try {
+            setStatus(storiesPath, message.storyId, s);
+          } catch (err) {
+            webviewView.webview.postMessage({
+              type: 'writeError',
+              message: `Failed to set status for ${message.storyId}: ${String(err)}`,
+            });
+          }
+        }
       }
-    });
+    );
 
     // Watch AE files and push updated data to the webview
     if (workspacePath) {

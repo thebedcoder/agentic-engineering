@@ -104,7 +104,7 @@
   - [ ] Panel is usable at 300px width
   **Notes:** Expansion state is local UI state (React useState), not persisted.
 
-- [ ] STORY-009: Implement Stories tab — checkbox toggle and status override
+- [x] STORY-009: Implement Stories tab — checkbox toggle and status override
   **As a** developer, **I want** to toggle story checkboxes and override story status from the UI **so that** I can update story state without manually editing STORIES.md.
   **Acceptance Criteria:**
   - [ ] Toggling a checkbox in the panel writes the correct change to STORIES.md
