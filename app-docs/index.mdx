@@ -10,17 +10,33 @@ AE Companion is a VSCode extension that serves as a visual UI companion for the 
 
 ## Features
 
-_Documentation will be added here as each epic ships._
+- **Status Tab** — project name, story count, progress bar, up-next story, blocked stories, last commit, CLAUDE.md rendered viewer
+- **Stories Tab** — epic/story board with status badges, filter bar, inline expansion, checkbox toggle, blocked toggle
+- **Commands Panel** — one-click AE command buttons, fix and feature input fields, current feature + branch header
+- **Docs Tab** — file tree of `./app-docs/` and `./docs/`, git status indicators, new file creation
+- **AE Terminal Manager** — named "AE Terminal" creation and reuse for all command execution
+- **Keyboard Shortcuts** — `Cmd+Shift+A` (commands), `Cmd+Shift+S` (ship), `Cmd+Shift+T` (status)
 
-- Extension Scaffold — coming soon
-- AE Terminal Manager — coming soon
-- Status Tab — coming soon
-- Stories Tab — coming soon
-- Commands Panel — coming soon
-- Docs Tab — coming soon
+## Architecture
 
-## Guides
+The extension has two main layers:
 
-- [Getting Started](./guides/getting-started.mdx) — coming soon
-- [Architecture](./guides/architecture.mdx) — coming soon
-- [Conventions](./guides/conventions.mdx) — coming soon
+1. **Extension host** (`src/`) — TypeScript running in Node.js. Reads files, calls git, writes STORIES.md, manages the terminal. Communicates with the webview via `postMessage`.
+2. **Webview UI** (`webview-src/`) — React + Tailwind, bundled by esbuild. Renders all visual panels. Sends messages back via `postMessage`.
+
+Data flows one-way on load (webview posts `ready` → extension loads `StatusData` → pushes back as `data`), then updates are triggered by `FileSystemWatcher` events on STORIES.md, PROGRESS.md, and CLAUDE.md.
+
+## Key files
+
+| File | Purpose |
+|------|---------|
+| `src/extension.ts` | Activation, command registration, provider wiring |
+| `src/providers/dataLoader.ts` | Loads all StatusData from disk + git |
+| `src/providers/SidebarProvider.ts` | Webview view provider for the sidebar |
+| `src/providers/CommandsPanelProvider.ts` | Webview panel provider for the Commands panel |
+| `src/parser/StoriesParser.ts` | Pure parser: string → Epic[] |
+| `src/parser/StoriesWriter.ts` | Atomic writes: checkbox toggle, status comment |
+| `src/terminal/TerminalManager.ts` | Named terminal creation and reuse |
+| `src/utils/git.ts` | Git shell calls via execFile (not exec) |
+| `webview-src/App.tsx` | Root React component, tab routing, data handling |
+| `webview-src/types.ts` | Shared message and data types (webview-side) |
