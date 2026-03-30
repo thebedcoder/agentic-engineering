@@ -1,0 +1,15 @@
+**/*.ts
+!out/**/*.js
+webview-src/
+test/
+.eslintrc.json
+.prettierrc
+tsconfig*.json
+esbuild.mjs
+vitest.config.ts
+tailwind.config.js
+node_modules/
+**/*.map
+docs/
+app-docs/
+CLAUDE.md

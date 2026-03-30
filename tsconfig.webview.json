@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "outDir": "dist",
+    "rootDir": "webview-src",
+    "strict": true,
+    "noImplicitAny": true,
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "sourceMap": true,
+    "declaration": false
+  },
+  "include": ["webview-src/**/*.ts", "webview-src/**/*.tsx"],
+  "exclude": ["node_modules", "out", "dist"]
+}

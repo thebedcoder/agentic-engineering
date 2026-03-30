@@ -1,0 +1,83 @@
+import * as vscode from 'vscode';
+import { TerminalManager } from '../terminal/TerminalManager';
+import { FileWatcher } from '../watcher/FileWatcher';
+
+function getNonce(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from({ length: 32 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
+export class SidebarProvider implements vscode.WebviewViewProvider {
+  private view?: vscode.WebviewView;
+
+  constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly terminalManager: TerminalManager,
+    private readonly fileWatcher: FileWatcher
+  ) {}
+
+  resolveWebviewView(
+    webviewView: vscode.WebviewView,
+    _resolveContext: vscode.WebviewViewResolveContext,
+    _token: vscode.CancellationToken
+  ): void {
+    this.view = webviewView;
+
+    webviewView.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.context.extensionUri, 'dist'),
+        vscode.Uri.joinPath(this.context.extensionUri, 'media'),
+      ],
+    };
+
+    webviewView.webview.html = this.buildHtml(webviewView.webview, 'sidebar');
+
+    // Handle messages from the React app
+    webviewView.webview.onDidReceiveMessage((message: { type: string; command?: string; path?: string }) => {
+      if (message.type === 'sendCommand' && message.command) {
+        this.terminalManager.sendCommand(message.command);
+      } else if (message.type === 'openFile' && message.path) {
+        const uri = vscode.Uri.file(message.path);
+        vscode.commands.executeCommand('vscode.open', uri);
+      }
+    });
+
+    // Watch AE files and push a refresh signal to the webview
+    const workspaceUri = vscode.workspace.workspaceFolders?.[0]?.uri;
+    if (workspaceUri) {
+      const notify = () => {
+        webviewView.webview.postMessage({ type: 'fileChanged' });
+      };
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/STORIES.md'), notify);
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'docs/PROGRESS.md'), notify);
+      this.fileWatcher.watch(new vscode.RelativePattern(workspaceUri, 'CLAUDE.md'), notify);
+    }
+  }
+
+  private buildHtml(webview: vscode.Webview, panel: string): string {
+    const scriptUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview.js')
+    );
+    const styleUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview.css')
+    );
+    const nonce = getNonce();
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="${styleUri}" rel="stylesheet">
+  <title>AE Companion</title>
+</head>
+<body>
+  <div id="root" data-panel="${panel}"></div>
+  <script nonce="${nonce}" src="${scriptUri}"></script>
+</body>
+</html>`;
+  }
+}
