@@ -28,6 +28,8 @@ other, and validate outputs before passing work to the next phase.
 | `/ae:bootstrap` | Scaffold a new project — architecture, stack, deps, base structure |
 | `/ae:init` | Bootstrap project docs structure + CLAUDE.md |
 | `/ae:init-docs` | Analyse existing codebase and generate full app-docs from scratch |
+| `/ae:doc [feature]` | Interactively document a single feature with Q&A + improvement suggestions |
+| `/ae:doc-all` | Show full feature list, pick which to document, chain /ae:doc per feature |
 | `/ae:feature [name]` | Research + PRD + stories for a new feature |
 | `/ae:design` | Generate Figma mockups for the current feature (mobile-first) |
 | `/ae:implement` | Implement next unchecked story with tests |
@@ -306,7 +308,7 @@ NICE TO HAVE (v2+):
 
 ⚠️ **Human checkpoint:** *"Does this roadmap capture your vision? Adjust priorities or add missing epics. Reply 'approved' when ready."*
 
-On approval, PROD saves the roadmap to `./docs/EPICS.md`.
+On approval, PROD saves the roadmap to `./docs/INDEX.md` (appended as the initial feature list) and creates placeholder folders under `./docs/features/` for each epic.
 
 ---
 
@@ -321,7 +323,7 @@ Stack:    [key choices on one line]
 
 ✅ Project scaffolded and running
 ✅ Git initialised with initial commit
-✅ Epic roadmap saved to ./docs/EPICS.md
+✅ Epic roadmap saved to ./docs/INDEX.md + feature folders created
 
 Next steps:
   1. Run /ae:init to set up the docs scaffold and CLAUDE.md
@@ -343,22 +345,48 @@ Next steps:
    - Who are the users and what problem does this solve?
    - Tech stack (languages, frameworks, DB, infra)
    - Code conventions and test framework
+   - Design tool: **Figma** (requires paid MCP) or **Pencil.dev** (free, IDE-native, .pen files live in repo — pencil.dev) or **None** (Markdown wireframe specs)
 
 3. **ARCH** designs the folder structure and creates it:
 
 ```
 ./docs/
-  PRD.md          ← feature requirements (generated per feature)
-  EPICS.md        ← epic-level breakdown
-  STORIES.md      ← user stories with checkboxes
-  PROGRESS.md     ← running log of completed work
-  /specs/         ← per-story deep-dives if needed
-  /reviews/       ← code review outputs
+  INDEX.md                      ← agent navigation file — always read first
+  /features/
+    [feature-name]/
+      PRD.md                    ← feature requirements
+      EPICS.md                  ← epics for this feature
+      STORIES.md                ← user stories with checkboxes
+      PROGRESS.md               ← completed work log
+      /reviews/                 ← code review outputs
+  improvements.md               ← ARCH/RED suggestions (appended over time)
+  /specs/                       ← cross-feature and design handoff specs
 
 ./app-docs/
-  index.mdx       ← project overview + architecture
-  /features/      ← one .mdx per feature
-  /guides/        ← onboarding, setup, conventions
+  index.mdx                     ← project overview
+  /features/                    ← one .mdx per feature
+  /guides/                      ← onboarding, setup, conventions
+```
+
+**`./docs/INDEX.md`** is the single file every agent reads at session start. ARCH generates it:
+
+```markdown
+# Docs Index
+
+## How to navigate
+- Read this file first to orient yourself
+- Go to ./docs/features/[name]/ for feature-specific PRD, stories, and progress
+- Go to ./app-docs/ for human-readable documentation
+- Go to ./docs/improvements.md for ARCH/RED improvement suggestions
+
+## Features
+
+| Feature | Status | Folder |
+|---------|--------|--------|
+| (none yet — populated by /ae:feature) | | |
+
+## Design specs
+./docs/specs/
 ```
 
 4. **ARCH + PROD** co-generate `./CLAUDE.md`:
@@ -379,20 +407,25 @@ Next steps:
 ## Testing
 [framework + coverage expectations]
 
+## Design Tool
+[figma | pencil | none]
+- figma: uses Figma MCP (requires paid Figma subscription + MCP configured)
+- pencil: uses Pencil.dev via local MCP server (free, IDE-native, .pen files live in repo)
+- none: SCRIBE produces detailed Markdown wireframe specs instead
+
 ## Docs Structure
-- PRD:      ./docs/PRD.md
-- Epics:    ./docs/EPICS.md
-- Stories:  ./docs/STORIES.md
-- Progress: ./docs/PROGRESS.md
-- Reviews:  ./docs/reviews/
-- App Docs: ./app-docs/
+- Index:     ./docs/INDEX.md        ← read this first every session
+- Features:  ./docs/features/[name]/PRD.md|EPICS.md|STORIES.md|PROGRESS.md
+- Reviews:   ./docs/features/[name]/reviews/
+- Specs:     ./docs/specs/
+- App Docs:  ./app-docs/
 
 ## Agent Rules
+- Always read ./docs/INDEX.md first to orient yourself
 - Work one User Story at a time
 - Write tests before marking a story complete
 - Update PROGRESS.md after completing each story
 - Never modify files outside the current story's scope
-- Always read CLAUDE.md + STORIES.md at the start of each session
 ```
 
 5. ⚠️ **Human checkpoint:** Show the generated CLAUDE.md. Ask for edits before saving.
@@ -596,15 +629,268 @@ SCRIBE will keep these docs updated automatically after every /ae:ship and /ae:f
 
 ---
 
+## `/ae:doc [feature]` — Interactive Feature Documentation
+
+**Agents active: SCRIBE (lead), ARCH (analysis), RED (improvement spotter)**
+
+Use when you want to document a specific existing feature properly — with Q&A to fill in
+anything that can't be inferred from code alone. ARCH and RED piggyback on the deep read
+to surface improvement suggestions, saved separately so they don't interrupt the doc flow.
+
+If `[feature]` is not provided, SCRIBE lists undocumented or stale features from
+`./app-docs/features/` and asks which one to document.
+
+---
+
+### Phase 1 — Code Read
+
+ARCH does a thorough read of all files related to the feature:
+
+```
+ARCH — Feature Read: [feature name]
+
+Files identified:
+  - [path] — [role in this feature]
+  - [path] — [role in this feature]
+
+What I can determine from code alone:
+  - [behaviour 1]
+  - [behaviour 2]
+
+What I cannot determine from code:
+  - [ambiguity 1] — [why it's unclear]
+  - [ambiguity 2] — [why it's unclear]
+```
+
+---
+
+### Phase 2 — Q&A
+
+SCRIBE asks targeted questions about everything ARCH flagged as ambiguous.
+Questions are grouped and asked together — not one by one.
+
+```
+SCRIBE — Questions about [feature name]:
+
+About behaviour:
+  1. [question]
+  2. [question]
+
+About edge cases:
+  3. [question]
+
+About intent / history:
+  4. [question]
+  5. [question]
+
+Answer any you know. Skip any that aren't important. I'll note gaps in the docs.
+```
+
+Wait for answers before proceeding.
+
+---
+
+### Phase 3 — Write Documentation
+
+SCRIBE writes or updates `./app-docs/features/[feature-name].mdx`:
+
+```mdx
+---
+title: [Feature Name]
+description: [One sentence]
+status: stable | beta | deprecated
+last_updated: [date]
+---
+
+# [Feature Name]
+
+[2-3 sentence plain-English overview. Written for a new team member on day one.]
+
+## What it does
+
+[User-facing description. No code.]
+
+## How it works
+
+[Technical overview. Key files, key functions, data flow.]
+
+## Key files
+
+| File | Purpose |
+|------|---------|
+| `[path]` | [what it does] |
+
+## Configuration
+
+[Any env vars, feature flags, or config values that affect this feature — if any]
+
+## Edge cases & known behaviour
+
+[Non-obvious behaviour, limits, gotchas — including answers from Q&A]
+
+## Known gaps
+
+[Anything SCRIBE couldn't determine and the user didn't clarify — honest about uncertainty]
+
+## Related features
+
+[Links to connected feature docs]
+```
+
+SCRIBE's self-check:
+```
+SCRIBE — Doc complete:
+✅ Readable by a new team member: yes / [note]
+✅ Useful as AI context: yes / [note]
+✅ Q&A answers incorporated: yes
+✅ Gaps documented honestly: yes / none
+```
+
+---
+
+### Phase 4 — Improvement Suggestions (saved, not surfaced)
+
+While ARCH and RED were reading the code, they noted anything worth flagging.
+These are saved to `./docs/improvements.md` — **not** shown inline during the doc flow.
+
+Append to `./docs/improvements.md`:
+
+```markdown
+## [Feature Name] — [date]
+
+### 🏗 ARCH — Refactoring Suggestions
+- [suggestion] — [file:line] — [why + rough effort: S/M/L]
+
+### 🔴 RED — Potential Issues
+- [issue] — [file:line] — [severity: low/medium/high] — [description]
+
+### 💡 General Improvements
+- [improvement] — [rationale]
+```
+
+At the end of the command, tell the user:
+```
+Improvements and potential issues saved to ./docs/improvements.md — review when ready.
+```
+
+---
+
+### Phase 5 — Git
+
+GIT commits the doc:
+```
+docs([feature-name]): document [feature name] with Q&A
+```
+
+---
+
+## `/ae:doc-all` — Document All Features
+
+**Chains `/ae:doc` across multiple features with a selection step first.**
+
+---
+
+### Phase 1 — Feature Discovery
+
+ARCH scans the codebase and cross-references `./app-docs/features/` to build a list:
+
+```
+ARCH — Feature Inventory:
+
+Undocumented (no MDX file exists):
+  1. [feature] — [files] — estimated complexity: S/M/L
+  2. [feature] — [files] — estimated complexity: S/M/L
+
+Stale (MDX exists but code has changed significantly):
+  3. [feature] — [last updated: date] — [what changed]
+
+Up to date (skip):
+  4. [feature] — ✅
+
+Total to document: X features (~Y minutes estimated)
+```
+
+---
+
+### Phase 2 — Selection
+
+⚠️ **Human checkpoint:**
+
+```
+Which features do you want to document?
+
+Reply with:
+  'all'         → document everything listed above
+  '1,2,4'       → document specific numbers
+  'undoc'       → only undocumented ones
+  'stale'       → only stale ones
+```
+
+Wait for selection before proceeding.
+
+---
+
+### Phase 3 — Doc Loop
+
+For each selected feature, run the full `/ae:doc` flow:
+- ARCH reads the code
+- SCRIBE asks Q&A questions
+- Wait for answers
+- Write the MDX
+- Append improvements to `./docs/improvements.md`
+- GIT commit
+
+Between each feature:
+```
+✅ [feature] documented ([X] of [Y])
+
+Next: [feature name]
+Questions coming up — answer what you know, skip what you don't.
+```
+
+---
+
+### Phase 4 — Session Complete
+
+```
+━━━ DOC-ALL COMPLETE ━━━
+
+Documented: X features
+Skipped:    Y features (already up to date)
+
+Files created/updated:
+  - ./app-docs/features/[name].mdx
+  - ./app-docs/features/[name].mdx
+  ...
+
+Improvements report: ./docs/improvements.md
+  ARCH suggestions: X items
+  RED issues: Y items
+
+Git: X commits
+```
+
+---
+
 ## `/ae:feature [name]` — Feature Research & Planning
 
 **Agents active: PROD (lead), ARCH (validator)**
 
-Read `./CLAUDE.md` and `./docs/STORIES.md` before starting.
+Read `./CLAUDE.md` and `./docs/INDEX.md` before starting.
 
 **GIT** creates the feature branch before any work begins:
 ```
 git checkout -b feat/[feature-name]
+```
+
+**ARCH** creates the feature folder:
+```
+./docs/features/[feature-name]/
+  PRD.md
+  EPICS.md
+  STORIES.md
+  PROGRESS.md
+  /reviews/
 ```
 
 ---
@@ -646,7 +932,7 @@ Any option that seems simpler but creates user confusion?]
 
 ### Stage 2: PRD Generation
 
-**PROD** generates the PRD and saves to `./docs/PRD.md`:
+**PROD** generates the PRD and saves to `./docs/features/[feature-name]/PRD.md`:
 
 ```markdown
 # PRD: [Feature Name]
@@ -686,10 +972,10 @@ Any scope that will be harder than it looks?]
 
 ### Stage 3: Story Breakdown
 
-**PROD** breaks the approved PRD into stories and appends to `./docs/STORIES.md`:
+**PROD** writes epics to `./docs/features/[feature-name]/EPICS.md` and stories to `./docs/features/[feature-name]/STORIES.md`:
 
 ```markdown
-## [Feature Name]
+## [Feature Name] — Stories
 
 - [ ] STORY-XXX: [Title]
   **As a** [user], **I want** [action] **so that** [benefit]
@@ -710,6 +996,11 @@ Stories must be: independent, small (≤2hrs), and testable.
 
 **PROD** outputs a final summary: story count and recommended starting point.
 
+**ARCH** updates `./docs/INDEX.md` to register the new feature:
+```markdown
+| [feature-name] | planning | ./docs/features/[feature-name]/ |
+```
+
 **GIT** commits the planning docs:
 ```
 chore([feature-name]): add PRD, epics and stories
@@ -721,7 +1012,13 @@ chore([feature-name]): add PRD, epics and stories
 
 **Agents active: UX (lead), PROD (flow validator)**
 
-Read `./CLAUDE.md` and `./docs/PRD.md` before starting. The PRD must be approved before running this command.
+Read `./CLAUDE.md` and `./docs/features/[feature-name]/PRD.md` before starting. The PRD must be approved before running this command.
+
+**UX** reads the `Design Tool` field from `./CLAUDE.md` and confirms:
+```
+UX — Design Tool: [figma | pencil | none]
+[One line confirming which tool will be used and why]
+```
 
 ---
 
@@ -759,7 +1056,7 @@ Any state that will be painful to implement without a design?]
 
 ### Stage 2: Mobile Design
 
-**UX** generates mobile-first mockups via Figma MCP.
+**UX** generates mobile-first mockups using the configured design tool.
 
 Order of operations:
 1. Main screens (the happy path, fully populated)
@@ -768,14 +1065,24 @@ Order of operations:
 4. Error states (what goes wrong and how the user recovers)
 5. Modals and overlays
 
+#### If design tool = `figma`
+UX creates frames via Figma MCP. Requires Figma paid plan + MCP server configured.
 ```
 UX — Figma Progress:
-✅ [Screen] — mobile done
 ✅ [Screen] — mobile done
 ⏳ [Screen] — in progress
 ```
 
-If Figma MCP is unavailable, UX produces detailed wireframe specs in Markdown instead:
+#### If design tool = `pencil`
+UX creates frames in Pencil.dev via its local MCP server. Pencil must be running in the IDE (VS Code extension or desktop app). Design files are saved as `.pen` files in the project repo — Git-friendly and version controlled alongside code.
+```
+UX — Pencil Progress:
+✅ [Screen] — mobile done
+⏳ [Screen] — in progress
+```
+
+#### If design tool = `none`
+UX produces detailed Markdown wireframe specs instead:
 
 ```markdown
 ## Screen: [Name]
@@ -793,13 +1100,13 @@ States:
   - Error: [description]
 ```
 
-⚠️ **Human checkpoint:** *"Mobile designs are ready. Please review in Figma (or the specs above). Edit anything that needs changing. Reply 'mobile approved' when ready."*
+⚠️ **Human checkpoint:** *"Mobile designs are ready. Please review in [Figma / Pencil / the specs above]. Edit anything that needs changing. Reply 'mobile approved' when ready."*
 
 ---
 
 ### Stage 3: Desktop Adaptation
 
-**UX** extends approved mobile designs to desktop layout.
+**UX** extends approved mobile designs to desktop layout using the same tool.
 
 ```
 UX — Desktop Notes:
@@ -819,8 +1126,11 @@ Any mobile pattern that breaks on desktop?]
 ```markdown
 # Design Handoff: [Feature Name]
 
-## Figma Link
-[URL or note if using Markdown specs]
+## Design Tool
+[Figma | Pencil | Markdown specs]
+
+## Link / Location
+[URL if Figma or Pencil — or "see specs below" if none]
 
 ## Screens
 | Screen | Mobile Frame | Desktop Frame | States covered |
@@ -833,7 +1143,7 @@ Any mobile pattern that breaks on desktop?]
 - Spacing: [same]
 
 ## Interaction Notes
-- [anything non-obvious about how transitions or animations should work]
+- [anything non-obvious about transitions or animations]
 
 ## Open Questions
 - [anything left for the developer to decide]
@@ -854,7 +1164,7 @@ After approval, prompt: *"Design complete. Run `/ae:implement` to start backend,
 
 **Agents active: ARCH (planning), PROD (validation)**
 
-Read `./CLAUDE.md`, `./docs/STORIES.md`, and `./docs/PROGRESS.md` before starting.
+Read `./CLAUDE.md`, `./docs/INDEX.md` and the current feature folder `./docs/features/[feature-name]/STORIES.md` and `PROGRESS.md` before starting.
 
 ### Steps
 
@@ -921,7 +1231,7 @@ PROD — Acceptance Check:
 
 **Agents active: RED, REQ, TEST, DOC**
 
-Read `./CLAUDE.md` and `./docs/PROGRESS.md` to identify the last completed story.
+Read `./CLAUDE.md` and `./docs/features/[feature-name]/PROGRESS.md` to identify the last completed story.
 
 Each agent reports independently. RED doesn't soften findings because TEST found issues.
 DOC doesn't repeat what REQ said. Genuine separation of concerns.
@@ -1009,7 +1319,7 @@ Won't-fix (logged, not blocking):
 1. [issue + reason]
 ```
 
-Save full review to `./docs/reviews/STORY-XXX-review.md`.
+Save full review to `./docs/features/[feature-name]/reviews/STORY-XXX-review.md`.
 
 Ask: *"Should I fix the blockers now, or do you want to review them first?"*
 
@@ -1298,7 +1608,9 @@ Git:      ✅ committed on [branch name]
 
 ## `/ae:ship-all` — Ship All Unchecked Stories
 
-**Loops `/ae:ship` across every unchecked story in `STORIES.md`**
+**Loops `/ae:ship` across every unchecked story across all active features**
+
+Read `./docs/INDEX.md` to identify in-progress features, then scan their `STORIES.md` files for unchecked stories.
 
 Use when you want to build out all remaining stories in a feature without manually
 triggering `/ae:ship` each time. You stay in the loop — every story pauses for plan
@@ -1401,25 +1713,26 @@ not one per story.
 
 **Agent active: PROD**
 
-Read `./docs/STORIES.md` and `./docs/PROGRESS.md`.
+Read `./docs/INDEX.md` first, then scan all `./docs/features/*/STORIES.md` and `PROGRESS.md` files to build a complete picture across all features.
 
 ```
 ━━━ PROJECT STATUS ━━━
 
-Completed: X / Y stories
+Features: X total
 
-DONE ✅
-- STORY-001: [title]
-- STORY-002: [title]
+[Feature Name] — in-progress
+  Completed: X / Y stories
+  DONE ✅   STORY-001: [title]
+  UP NEXT 🔜 STORY-002: [title] ← recommended next
+  BLOCKED ⚠️ STORY-003: [reason]
 
-UP NEXT 🔜
-- STORY-003: [title] ← recommended next
-- STORY-004: [title]
+[Feature Name] — complete ✅
+  All X stories shipped
 
-BLOCKED ⚠️
-- STORY-005: [reason]
+[Feature Name] — planning 📋
+  Stories not yet created — run /ae:feature [name] to start
 
-ARCH NOTE: [any emerging technical concerns across completed stories?]
+ARCH NOTE: [any cross-feature technical concerns?]
 ```
 
 ---
